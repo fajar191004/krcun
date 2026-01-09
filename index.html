@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FAJARSTUDY</title>
+
+<style>
+body {
+  background: linear-gradient(135deg, #1e1e2f, #2b2b45);
+  font-family: "Segoe UI", sans-serif;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100vh;
+  color: white;
+}
+
+.card {
+  background: #ffffff15;
+  backdrop-filter: blur(10px);
+  border-radius: 20px;
+  padding: 30px;
+  width: 330px;
+  text-align: center;
+  box-shadow: 0 0 20px #000;
+}
+
+h2 {
+  margin-bottom: 5px;
+}
+
+#soal {
+  font-size: 32px;
+  margin: 15px 0;
+  color: #ffd6ff;
+}
+
+button {
+  background: linear-gradient(135deg, #ff7ac3, #7aa2ff);
+  border: none;
+  border-radius: 25px;
+  padding: 10px 20px;
+  color: white;
+  font-size: 16px;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+button:hover {
+  transform: scale(1.05);
+}
+
+input {
+  width: 80%;
+  padding: 10px;
+  border-radius: 15px;
+  border: none;
+  outline: none;
+  text-align: center;
+  margin: 10px 0;
+}
+
+#hasil {
+  margin-top: 10px;
+  font-weight: bold;
+}
+
+.score {
+  margin-top: 10px;
+  font-size: 14px;
+  color: #baffc9;
+}
+</style>
+</head>
+
+<body>
+
+<div class="card">
+  <h2>Korea Quiz <img src="https://flagcdn.com/w40/kr.png"><h2>
+  <div id="soal">Hon</div>
+
+  <button onclick="playSound()">🔊 Dengarkan</button>
+
+  <br><br>
+
+  <input id="jawaban" placeholder="Jawaban..." autocomplete="off">
+  <br>
+  <button onclick="cek()">Cek</button>
+
+  <div id="hasil"></div>
+  <div class="score">Skor: <span id="skor">0</span></div>
+  <footer style="margin-top:30px;">©️FAJAR F NYA APA</footer>
+</div>
+
+<script>
+const soal = [
+     { jp: "안녕하세요 (annyeonghaseyo)", id: ["halo", "selamat"] },
+  { jp: "안녕히 가세요 (annyeonghi gaseyo)", id: ["selamat jalan"] },
+  { jp: "안녕히 계세요 (annyeonghi gyeseyo)", id: ["sampai jumpa"] },
+  { jp: "감사합니다 (gamsahamnida)", id: ["terima kasih"] },
+  { jp: "고맙습니다 (gomapseumnida)", id: ["terima kasih"] },
+  { jp: "죄송합니다 (joesonghamnida)", id: ["maaf"] },
+  { jp: "괜찮아요 (gwaenchanayo)", id: ["tidak apa-apa"] },
+  { jp: "네 (ne)", id: ["ya"] },
+  { jp: "아니요 (aniyo)", id: ["tidak"] },
+  { jp: "이해해요 (ihaehaeyo)", id: ["saya mengerti"] },
+  { jp: "몰라요 (mollayo)", id: ["tidak tahu"] },
+  { jp: "알겠어요 (algesseoyo)", id: ["mengerti", "baik"] },
+  { jp: "주세요 (juseyo)", id: ["tolong beri"] },
+  { jp: "잠깐만요 (jamkkanmanyo)", id: ["tunggu sebentar"] },
+  { jp: "지금 (jigeum)", id: ["sekarang"] },
+  { jp: "오늘 (oneul)", id: ["hari ini"] },
+  { jp: "내일 (naeil)", id: ["besok"] },
+  { jp: "어제 (eoje)", id: ["kemarin"] },
+  { jp: "여기 (yeogi)", id: ["di sini"] },
+  { jp: "저기 (jeogi)", id: ["di sana"] },
+  { jp: "어디 (eodi)", id: ["di mana"] },
+  { jp: "누구 (nugu)", id: ["siapa"] },
+  { jp: "왜 (wae)", id: ["kenapa"] },
+  { jp: "언제 (eonje)", id: ["kapan"] },
+  { jp: "얼마 (eolma)", id: ["berapa (harga)"] },
+  { jp: "많이 (mani)", id: ["banyak"] },
+  { jp: "조금 (jogeum)", id: ["sedikit"] },
+  { jp: "같이 (gachi)", id: ["bersama"] },
+  { jp: "혼자 (honja)", id: ["sendiri"] },
+  { jp: "빨리 (ppalli)", id: ["cepat"] },
+  { jp: "천천히 (cheoncheonhi)", id: ["pelan-pelan"] },
+  { jp: "좋아요 (joayo)", id: ["bagus", "suka"] },
+  { jp: "싫어요 (sireoyo)", id: ["tidak suka"] },
+  { jp: "맛있어요 (masisseoyo)", id: ["enak"] },
+  { jp: "맛없어요 (masseopseoyo)", id: ["tidak enak"] },
+  { jp: "배고파요 (baegopayo)", id: ["lapar"] },
+  { jp: "목말라요 (mokmallayo)", id: ["haus"] },
+  { jp: "피곤해요 (pigonhaeyo)", id: ["capek"] },
+  { jp: "바빠요 (bappayo)", id: ["sibuk"] },
+  { jp: "쉬다 (swida)", id: ["istirahat"] },
+  { jp: "자다 (jada)", id: ["tidur"] },
+  { jp: "가다 (gada)", id: ["pergi"] },
+  { jp: "오다 (oda)", id: ["datang"] },
+  { jp: "하다 (hada)", id: ["melakukan"] },
+  { jp: "먹다 (meokda)", id: ["makan"] },
+  { jp: "마시다 (masida)", id: ["minum"] },
+  { jp: "보다 (boda)", id: ["melihat"] },
+  { jp: "말하다 (malhada)", id: ["berbicara"] },
+  { jp: "듣다 (deutda)", id: ["mendengar"] },
+  { jp: "사다 (sada)", id: ["membeli"] },
+  { jp: "집 (jip)", id: ["rumah"] },
+  { jp: "학교 (hakgyo)", id: ["sekolah"] },
+  { jp: "회사 (hoesa)", id: ["kantor"] },
+  { jp: "사람 (saram)", id: ["orang"] },
+  { jp: "친구 (chingu)", id: ["teman"] },
+  { jp: "가족 (gajok)", id: ["keluarga"] },
+    ];
+  
+
+
+
+soal.sort(() => Math.random() - 0.5);
+
+let index = 0;
+let skor = 0;
+
+updateSoal();
+
+function updateSoal() {
+  document.getElementById("soal").textContent = soal[index].jp;
+  playSound();
+}
+
+function playSound() {
+  speechSynthesis.cancel();
+  let u = new SpeechSynthesisUtterance(soal[index].jp);
+  u.lang = "ko-KR";
+  u.rate = 0.85;
+  speechSynthesis.speak(u);
+}
+
+function cek() {
+  let input = document.getElementById("jawaban");
+  let hasil = document.getElementById("hasil");
+  let jawabanUser = input.value.trim().toLowerCase();
+
+  // cek apakah jawaban user ada di array id
+  let benar = soal[index].id.some(j =>
+    j.toLowerCase() === jawabanUser
+  );
+
+  if (benar) {
+    skor += 10;
+    hasil.style.color = "#7CFF7C";
+    hasil.textContent = "✨ Benar!";
+    index++;
+  } else {
+    hasil.style.color = "#ff7c7c";
+    // gabungkan semua jawaban benar (kalau lebih dari satu)
+    hasil.textContent = `❌ Salah! Jawaban benar: ${soal[index].id.join(" / ")}`;
+  }
+
+  document.getElementById("skor").textContent = skor;
+  input.value = "";
+
+  if (index < soal.length) {
+    setTimeout(() => {
+      hasil.textContent = "";
+      updateSoal();
+    }, 1500); // aku panjangkan dikit biar kebaca
+  } else {
+    hasil.textContent = "🎉 Selesai!";
+  }
+}
+
+
+document.getElementById("jawaban").addEventListener("keypress", e => {
+  if (e.key === "Enter") cek();
+});
+</script>
+
+
+</body>
+</html>
